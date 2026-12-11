@@ -1,0 +1,1583 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Amy Fel Personalizados - Figurinhas para Stories</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter e Playfair Display para identidade delicada e moderna -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            rose: '#D88C9A',
+                            roseDark: '#B86B79',
+                            roseLight: '#F9ECEE',
+                            lilac: '#C3B1E1',
+                            lilacLight: '#F3EFFA',
+                            gold: '#D4AF37',
+                            nude: '#F7F3F0',
+                            darkBg: '#161418',
+                            darkCard: '#211E24',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(216, 140, 154, 0.15)',
+                        'float': '0 8px 25px -4px rgba(216, 140, 154, 0.45)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Padrão quadriculado (checkerboard) para visualização de transparência PNG */
+        .checkerboard-light {
+            background-color: #ffffff;
+            background-image: 
+                linear-gradient(45deg, #f0ebed 25%, transparent 25%), 
+                linear-gradient(-45deg, #f0ebed 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #f0ebed 75%), 
+                linear-gradient(-45deg, transparent 75%, #f0ebed 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+        }
+
+        .dark .checkerboard-light {
+            background-color: #262229;
+            background-image: 
+                linear-gradient(45deg, #1d1a20 25%, transparent 25%), 
+                linear-gradient(-45deg, #1d1a20 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #1d1a20 75%), 
+                linear-gradient(-45deg, transparent 75%, #1d1a20 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+        }
+
+        /* Ocultar barra de rolagem horizontal mantendo funcionalidade */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Animações suaves */
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Ajustes para toque mobile */
+        button, a, input, select {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-brand-nude dark:bg-brand-darkBg text-stone-800 dark:text-stone-100 min-h-screen flex flex-col antialiased transition-colors duration-200 selection:bg-brand-rose selection:text-white">
+
+    <!-- ==================== NOTIFICAÇÃO TOAST ==================== -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- ==================== TELA DE AUTENTICAÇÃO (LOGIN / CADASTRO) ==================== -->
+    <section id="auth-screen" class="min-h-screen flex flex-col justify-center items-center p-5 bg-gradient-to-br from-brand-roseLight via-brand-nude to-brand-lilacLight dark:from-brand-darkBg dark:via-[#1e1a24] dark:to-[#18151c]">
+        <div class="w-full max-w-md bg-white/90 dark:bg-brand-darkCard/95 backdrop-blur-md rounded-3xl shadow-soft border border-white/60 dark:border-stone-800 p-7 sm:p-8 animate-pop">
+            
+            <!-- Marca & Logo -->
+            <div class="text-center mb-7">
+                <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-brand-rose to-brand-lilac flex items-center justify-center text-white shadow-float">
+                    <i data-lucide="sparkles" class="w-8 h-8"></i>
+                </div>
+                <h1 class="font-serif text-2xl sm:text-3xl font-bold text-stone-800 dark:text-white tracking-tight">
+                    Amy Fel <span class="text-brand-rose italic font-normal">Personalizados</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1.5">
+                    Suas figurinhas exclusivas para Stories organizadas em um só lugar ✨
+                </p>
+            </div>
+
+            <!-- Abas Login / Cadastro -->
+            <div class="grid grid-cols-2 p-1 bg-stone-100 dark:bg-stone-800/80 rounded-2xl mb-6">
+                <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 text-sm font-semibold rounded-xl bg-white dark:bg-stone-700 text-brand-roseDark dark:text-white shadow-sm transition-all">
+                    Entrar
+                </button>
+                <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="py-2.5 text-sm font-medium rounded-xl text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-white transition-all">
+                    Criar Conta
+                </button>
+            </div>
+
+            <!-- Formulário de Autenticação -->
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div id="field-name" class="hidden">
+                    <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1 ml-1">Seu Nome ou @Instagram</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="auth-name" placeholder="Ex: @amyfelpersonalizados" class="w-full pl-10 pr-4 py-3 rounded-2xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:border-brand-rose focus:ring-2 focus:ring-brand-rose/20 transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1 ml-1">E-mail</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="email" id="auth-email" required placeholder="seu@email.com" class="w-full pl-10 pr-4 py-3 rounded-2xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:border-brand-rose focus:ring-2 focus:ring-brand-rose/20 transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1 ml-1">Senha</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="auth-password" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full pl-10 pr-4 py-3 rounded-2xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:border-brand-rose focus:ring-2 focus:ring-brand-rose/20 transition-all">
+                    </div>
+                </div>
+
+                <button type="submit" id="auth-submit-btn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-rose to-brand-roseDark hover:opacity-95 active:scale-[0.99] text-white font-semibold text-sm shadow-float transition-all flex items-center justify-center gap-2 mt-2">
+                    <span>Acessar Minhas Figurinhas</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <!-- Divisor -->
+            <div class="relative my-6">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-stone-200 dark:border-stone-700"></div>
+                </div>
+                <div class="relative flex justify-center text-xs">
+                    <span class="px-3 bg-white dark:bg-brand-darkCard text-stone-400">ou acesso rápido</span>
+                </div>
+            </div>
+
+            <!-- Botão Modo Demonstração -->
+            <button type="button" onclick="handleDemoLogin()" class="w-full py-3 rounded-2xl border-2 border-brand-rose/40 dark:border-brand-rose/30 hover:bg-brand-roseLight/60 dark:hover:bg-stone-800 text-brand-roseDark dark:text-brand-rose font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                <i data-lucide="wand-2" class="w-4 h-4"></i>
+                <span>Entrar no Modo Demonstração</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== APLICATIVO PRINCIPAL ==================== -->
+    <div id="app-screen" class="hidden flex-1 flex flex-col pb-24">
+        
+        <!-- CABEÇALHO FIXO -->
+        <header class="sticky top-0 z-30 bg-white/85 dark:bg-brand-darkCard/85 backdrop-blur-lg border-b border-stone-200/70 dark:border-stone-800 px-4 py-3">
+            <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+                <!-- Logo -->
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-rose to-brand-lilac flex items-center justify-center text-white shadow-sm shrink-0">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-serif text-lg sm:text-xl font-bold leading-tight text-stone-800 dark:text-white">
+                            Amy Fel <span class="text-brand-rose italic font-normal text-base sm:text-lg">Personalizados</span>
+                        </h1>
+                        <p id="user-greeting" class="text-[11px] text-stone-500 dark:text-stone-400 truncate max-w-[170px] sm:max-w-xs">
+                            Carregando acervo...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Ações do Cabeçalho -->
+                <div class="flex items-center gap-1.5">
+                    <button onclick="toggleTheme()" title="Alternar Tema Claro/Escuro" class="p-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-brand-roseLight dark:hover:bg-stone-700 transition-colors">
+                        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    </button>
+                    <button onclick="openTutorialModal()" title="Como colar nos Stories" class="p-2.5 rounded-xl bg-brand-lilacLight dark:bg-stone-800 text-purple-700 dark:text-brand-lilac hover:opacity-80 transition-colors">
+                        <i data-lucide="help-circle" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="handleLogout()" title="Sair da conta" class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition-colors flex items-center gap-1 text-xs font-medium">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Sair</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Busca -->
+            <div class="max-w-5xl mx-auto mt-3">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Buscar figurinha por nome ou tag (ex: bom dia, caixinha)..." class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-stone-100/90 dark:bg-stone-900/80 border border-transparent focus:border-brand-rose focus:bg-white dark:focus:bg-stone-900 text-sm focus:outline-none transition-all">
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Carrossel Horizontal de Pastas -->
+            <div class="max-w-5xl mx-auto mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="folders-bar">
+                <!-- Preenchido dinamicamente via JS -->
+            </div>
+        </header>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-4">
+            
+            <!-- Cabeçalho da Pasta Atual -->
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 id="current-folder-title" class="text-base sm:text-lg font-bold text-stone-800 dark:text-white flex items-center gap-2">
+                        Todas as Figurinhas
+                    </h2>
+                    <p id="sticker-count-label" class="text-xs text-stone-500 dark:text-stone-400">0 figurinhas</p>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <!-- Botão Gerenciar Pastas -->
+                    <button onclick="openFoldersManagerModal()" class="px-3 py-2 rounded-xl bg-white dark:bg-brand-darkCard border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-brand-rose flex items-center gap-1.5 shadow-sm transition-all">
+                        <i data-lucide="folder-plus" class="w-4 h-4 text-brand-rose"></i>
+                        <span>Pastas</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Estado de Carregamento -->
+            <div id="loading-state" class="py-16 text-center">
+                <div class="w-10 h-10 border-4 border-brand-rose/30 border-t-brand-rose rounded-full animate-spin mx-auto mb-3"></div>
+                <p class="text-sm text-stone-500">Carregando suas figurinhas...</p>
+            </div>
+
+            <!-- Estado Vazio -->
+            <div id="empty-state" class="hidden py-14 px-4 text-center bg-white/60 dark:bg-brand-darkCard/60 rounded-3xl border border-dashed border-stone-300 dark:border-stone-700">
+                <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-brand-roseLight dark:bg-stone-800 flex items-center justify-center text-brand-rose">
+                    <i data-lucide="image-plus" class="w-8 h-8"></i>
+                </div>
+                <h3 class="font-semibold text-stone-800 dark:text-white text-base">Nenhuma figurinha por aqui</h3>
+                <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 max-w-xs mx-auto mt-1 mb-5">
+                    Toque no botão <strong>+ Nova Figurinha</strong> abaixo para enviar seus adesivos PNG transparentes!
+                </p>
+                <button onclick="openUploadModal()" class="px-5 py-2.5 rounded-2xl bg-brand-rose text-white text-sm font-semibold shadow-soft hover:bg-brand-roseDark transition-all inline-flex items-center gap-2">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Adicionar Agora</span>
+                </button>
+            </div>
+
+            <!-- GRADE DE FIGURINHAS (2 colunas no mobile, 3 tablet, 4 desktop) -->
+            <div id="stickers-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 sm:gap-4">
+                <!-- Cards injetados via JS -->
+            </div>
+        </main>
+
+        <!-- BARRA DE NAVEGAÇÃO INFERIOR MOBILE-FIRST -->
+        <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-brand-darkCard/95 backdrop-blur-lg border-t border-stone-200/80 dark:border-stone-800 px-2 py-2 safe-area-pb">
+            <div class="max-w-md mx-auto flex items-center justify-around relative">
+                
+                <button onclick="selectFolder('all')" id="nav-all" class="flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-brand-rose font-semibold transition-colors">
+                    <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                    <span class="text-[11px]">Galeria</span>
+                </button>
+
+                <button onclick="selectFolder('favorites')" id="nav-fav" class="flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-stone-500 dark:text-stone-400 hover:text-brand-rose transition-colors">
+                    <i data-lucide="heart" class="w-5 h-5"></i>
+                    <span class="text-[11px]">Favoritas</span>
+                </button>
+
+                <!-- Botão Central Flutuante (+) -->
+                <button onclick="openUploadModal()" class=" -mt-7 w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-rose to-brand-roseDark text-white shadow-float flex items-center justify-center hover:scale-105 active:scale-95 transition-transform border-4 border-brand-nude dark:border-brand-darkBg" title="Adicionar Figurinha">
+                    <i data-lucide="plus" class="w-7 h-7"></i>
+                </button>
+
+                <button onclick="openFoldersManagerModal()" class="flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-stone-500 dark:text-stone-400 hover:text-brand-rose transition-colors">
+                    <i data-lucide="folder" class="w-5 h-5"></i>
+                    <span class="text-[11px]">Pastas</span>
+                </button>
+
+                <button onclick="openProfileModal()" class="flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-stone-500 dark:text-stone-400 hover:text-brand-rose transition-colors">
+                    <i data-lucide="user-circle" class="w-5 h-5"></i>
+                    <span class="text-[11px]">Conta</span>
+                </button>
+
+            </div>
+        </nav>
+    </div>
+
+    <!-- ==================== MODAL: ADICIONAR FIGURINHAS ==================== -->
+    <div id="upload-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-brand-darkCard w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-bold text-stone-800 dark:text-white">Nova Figurinha</h3>
+                <button onclick="closeModal('upload-modal')" class="p-2 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="upload-form" onsubmit="handleUploadSubmit(event)" class="space-y-4">
+                <!-- Área de Seleção de Arquivos -->
+                <label for="sticker-files" class="block border-2 border-dashed border-brand-rose/50 hover:border-brand-rose rounded-2xl p-6 text-center cursor-pointer bg-brand-roseLight/30 dark:bg-stone-900/50 transition-all">
+                    <input type="file" id="sticker-files" accept="image/png,image/webp,image/jpeg" multiple required onchange="previewSelectedFiles(this)" class="hidden">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-rose/15 text-brand-rose mx-auto mb-2 flex items-center justify-center">
+                        <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                    </div>
+                    <p class="text-sm font-semibold text-stone-700 dark:text-stone-200">Toque para escolher imagens</p>
+                    <p class="text-xs text-stone-500 mt-1">Suporta múltiplos arquivos PNG transparente, WebP ou JPG</p>
+                </label>
+
+                <!-- Pré-visualização dos arquivos selecionados -->
+                <div id="upload-preview-grid" class="hidden grid grid-cols-4 gap-2 p-2 bg-stone-50 dark:bg-stone-900 rounded-2xl max-h-36 overflow-y-auto"></div>
+
+                <!-- Pasta de Destino -->
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5">Salvar na Pasta</label>
+                    <select id="upload-folder-select" class="w-full px-4 py-3 rounded-2xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:border-brand-rose">
+                        <!-- Preenchido dinamicamente -->
+                    </select>
+                </div>
+
+                <!-- Nome / Tag Opcional -->
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5">Nome ou Tags (opcional)</label>
+                    <input type="text" id="upload-tags" placeholder="Ex: Bom dia café, Caixinha de perguntas..." class="w-full px-4 py-3 rounded-2xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:border-brand-rose">
+                    <p class="text-[11px] text-stone-400 mt-1">Se enviar várias fotos, usaremos o nome do arquivo + esta tag.</p>
+                </div>
+
+                <button type="submit" id="upload-submit-btn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-rose to-brand-roseDark text-white font-semibold text-sm shadow-float hover:opacity-95 transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>Salvar Figurinhas</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: GERENCIAR PASTAS ==================== -->
+    <div id="folders-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-brand-darkCard w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-pop max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-bold text-stone-800 dark:text-white">Minhas Pastas</h3>
+                <button onclick="closeModal('folders-modal')" class="p-2 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Criar / Editar Pasta -->
+            <form id="folder-form" onsubmit="handleSaveFolder(event)" class="bg-stone-50 dark:bg-stone-900/70 p-4 rounded-2xl mb-4 space-y-3 border border-stone-200/70 dark:border-stone-800">
+                <input type="hidden" id="edit-folder-id" value="">
+                <div class="flex gap-2">
+                    <input type="text" id="folder-name-input" required maxlength="28" placeholder="Nome da nova pasta (ex: Bom dia)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:border-brand-rose">
+                    <button type="submit" id="save-folder-btn" class="px-4 py-2.5 rounded-xl bg-brand-rose text-white text-xs font-semibold hover:bg-brand-roseDark transition-colors shrink-0">
+                        Criar
+                    </button>
+                </div>
+
+                <!-- Seletor de Emoji e Cor -->
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="emoji-picker">
+                        <!-- Emojis injetados via JS -->
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0" id="color-picker">
+                        <!-- Cores injetadas via JS -->
+                    </div>
+                </div>
+            </form>
+
+            <!-- Lista de Pastas Existentes -->
+            <div class="flex-1 overflow-y-auto space-y-2 pr-1" id="folders-manage-list">
+                <!-- Preenchido via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: VISUALIZAR FIGURINHA EM TELA CHEIA ==================== -->
+    <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-brand-darkCard w-full max-w-md rounded-3xl overflow-hidden shadow-2xl animate-pop">
+            <!-- Topo -->
+            <div class="px-5 py-3.5 flex items-center justify-between border-b border-stone-100 dark:border-stone-800">
+                <div class="truncate pr-2">
+                    <h4 id="preview-title" class="font-semibold text-sm text-stone-800 dark:text-white truncate">Figurinha</h4>
+                    <p id="preview-folder-badge" class="text-[11px] text-brand-rose font-medium">Pasta</p>
+                </div>
+                <button onclick="closeModal('preview-modal')" class="p-2 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Área de Teste de Fundo (Simulador de Stories) -->
+            <div id="preview-canvas-bg" class="checkerboard-light h-72 sm:h-80 flex items-center justify-center p-6 relative transition-colors duration-300">
+                <img id="preview-img" src="" alt="Preview Figurinha" class="max-h-full max-w-full object-contain drop-shadow-md select-none">
+                
+                <!-- Seletor de Fundo de Teste -->
+                <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white/90 dark:bg-stone-900/90 backdrop-blur px-3 py-1.5 rounded-full shadow-md border border-stone-200/60 dark:border-stone-700">
+                    <span class="text-[10px] font-medium text-stone-500 mr-1">Fundo:</span>
+                    <button onclick="setPreviewBg('checker')" title="Transparente" class="w-5 h-5 rounded-full checkerboard-light border border-stone-300"></button>
+                    <button onclick="setPreviewBg('#ffffff')" title="Branco" class="w-5 h-5 rounded-full bg-white border border-stone-300"></button>
+                    <button onclick="setPreviewBg('#121212')" title="Preto" class="w-5 h-5 rounded-full bg-stone-900 border border-stone-600"></button>
+                    <button onclick="setPreviewBg('linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)')" title="Gradiente Instagram" class="w-5 h-5 rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600"></button>
+                    <button onclick="setPreviewBg('#E8D7F1')" title="Lilás Pastel" class="w-5 h-5 rounded-full bg-[#E8D7F1] border border-purple-200"></button>
+                </div>
+            </div>
+
+            <!-- Ações da Figurinha -->
+            <div class="p-5 space-y-3">
+                <button id="preview-copy-btn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-rose to-brand-roseDark text-white font-semibold text-sm shadow-float flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>Copiar Figurinha para Stories</span>
+                </button>
+
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                    <button id="preview-fav-btn" class="py-2.5 px-3 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-brand-roseLight transition-colors">
+                        <i data-lucide="heart" class="w-4 h-4"></i>
+                        <span>Favoritar</span>
+                    </button>
+                    <button id="preview-move-btn" class="py-2.5 px-3 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-brand-lilacLight transition-colors">
+                        <i data-lucide="folder-input" class="w-4 h-4"></i>
+                        <span>Mover</span>
+                    </button>
+                    <button id="preview-download-btn" class="py-2.5 px-3 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-stone-200 transition-colors">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Baixar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: MOVER FIGURINHA DE PASTA ==================== -->
+    <div id="move-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-brand-darkCard w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop">
+            <h3 class="font-serif text-lg font-bold text-stone-800 dark:text-white mb-1">Mover Figurinha</h3>
+            <p class="text-xs text-stone-500 mb-4">Escolha a nova pasta para esta figurinha:</p>
+            <div id="move-folders-list" class="space-y-2 max-h-60 overflow-y-auto mb-4"></div>
+            <button onclick="closeModal('move-modal')" class="w-full py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 text-xs font-semibold">
+                Cancelar
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PERFIL & CONTA ==================== -->
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-brand-darkCard w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop text-center">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-brand-rose to-brand-lilac text-white flex items-center justify-center mx-auto mb-3 text-xl font-bold shadow-soft">
+                <i data-lucide="user" class="w-8 h-8"></i>
+            </div>
+            <h3 id="profile-name" class="font-serif text-xl font-bold text-stone-800 dark:text-white">Usuária</h3>
+            <p id="profile-email" class="text-xs text-stone-500 mb-5">email@exemplo.com</p>
+
+            <div class="grid grid-cols-2 gap-3 bg-stone-50 dark:bg-stone-900/70 p-3.5 rounded-2xl mb-5 border border-stone-100 dark:border-stone-800">
+                <div>
+                    <span id="stat-stickers" class="block text-xl font-bold text-brand-rose">0</span>
+                    <span class="text-[11px] text-stone-500">Figurinhas</span>
+                </div>
+                <div>
+                    <span id="stat-folders" class="block text-xl font-bold text-purple-500">0</span>
+                    <span class="text-[11px] text-stone-500">Pastas</span>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <button onclick="closeModal('profile-modal')" class="w-full py-3 rounded-2xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-xs font-semibold">
+                    Voltar ao App
+                </button>
+                <button onclick="handleLogout()" class="w-full py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-center gap-2">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>Sair da Conta</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: COMO COLAR NOS STORIES ==================== -->
+    <div id="tutorial-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-brand-darkCard w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif text-lg font-bold text-stone-800 dark:text-white flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-brand-rose"></i>
+                    Como usar nos Stories
+                </h3>
+                <button onclick="closeModal('tutorial-modal')" class="p-1.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <ol class="space-y-3 text-xs sm:text-sm text-stone-600 dark:text-stone-300 mb-5">
+                <li class="flex gap-2.5 items-start">
+                    <span class="w-5 h-5 rounded-full bg-brand-rose text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <span>Toque no botão <strong>Copiar Figurinha</strong> no adesivo desejado.</span>
+                </li>
+                <li class="flex gap-2.5 items-start">
+                    <span class="w-5 h-5 rounded-full bg-brand-rose text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <span>Abra o <strong>Instagram</strong> e inicie um novo Story (foto ou fundo colorido).</span>
+                </li>
+                <li class="flex gap-2.5 items-start">
+                    <span class="w-5 h-5 rounded-full bg-brand-rose text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <span>Toque na ferramenta de texto <strong>(Aa)</strong>, segure na tela e toque em <strong>Colar</strong> (ou toque no balão "Adicionar figurinha" que aparece no teclado).</span>
+                </li>
+            </ol>
+            <button onclick="closeModal('tutorial-modal')" class="w-full py-3 rounded-2xl bg-brand-rose text-white text-xs font-semibold shadow-soft">
+                Entendi, vamos lá!
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRMAÇÃO CUSTOMIZADA (SEM ALERT/CONFIRM) ==================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-brand-darkCard w-full max-w-xs rounded-3xl p-6 shadow-2xl animate-pop text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 mx-auto mb-3 flex items-center justify-center">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <h4 id="confirm-title" class="font-bold text-stone-800 dark:text-white text-base mb-1">Confirmar exclusão?</h4>
+            <p id="confirm-desc" class="text-xs text-stone-500 mb-5">Esta ação não poderá ser desfeita.</p>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="closeModal('confirm-modal')" class="py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 text-xs font-semibold">
+                    Cancelar
+                </button>
+                <button id="confirm-yes-btn" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">
+                    Excluir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LÓGICA DO APLICATIVO E FIREBASE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInWithCustomToken, 
+            signInAnonymously, 
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            updateProfile,
+            signOut,
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            collection, 
+            doc, 
+            setDoc, 
+            addDoc, 
+            updateDoc, 
+            deleteDoc, 
+            onSnapshot 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuração do Firebase fornecida pelo ambiente
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'amy-fel-personalizados';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let app, auth, db;
+        let currentUser = null;
+        let authMode = 'login'; // 'login' ou 'register'
+
+        // Estado da Aplicação em Memória
+        let folders = [];
+        let stickers = [];
+        let activeFolderId = 'all'; // 'all', 'favorites', ou ID da pasta
+        let searchQuery = '';
+        let unsubscribeFolders = null;
+        let unsubscribeStickers = null;
+
+        // Opções visuais para criação de pastas
+        const FOLDER_EMOJIS = ['✨', '☀️', '💬', '💖', '🛍️', '🎉', '🌸', '☕', '📌', '🦋'];
+        const FOLDER_COLORS = ['#D88C9A', '#C3B1E1', '#E2B07E', '#8AB6D6', '#88C9A1', '#E5989B'];
+        let selectedEmoji = FOLDER_EMOJIS[0];
+        let selectedColor = FOLDER_COLORS[0];
+
+        // Inicialização
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initTheme();
+            renderFolderPickers();
+            initFirebase();
+        });
+
+        function initFirebase() {
+            if (!firebaseConfig) {
+                showToast('Configuração de nuvem indisponível. Verifique o ambiente.', 'error');
+                return;
+            }
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            // Monitora estado de autenticação
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    currentUser = user;
+                    enterApp(user);
+                } else {
+                    currentUser = null;
+                    cleanupListeners();
+                    showAuthScreen();
+                }
+            });
+        }
+
+        // ==================== AUTENTICAÇÃO ====================
+        window.switchAuthTab = (mode) => {
+            authMode = mode;
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const fieldName = document.getElementById('field-name');
+            const submitBtn = document.getElementById('auth-submit-btn');
+
+            if (mode === 'login') {
+                tabLogin.className = "py-2.5 text-sm font-semibold rounded-xl bg-white dark:bg-stone-700 text-brand-roseDark dark:text-white shadow-sm transition-all";
+                tabRegister.className = "py-2.5 text-sm font-medium rounded-xl text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-white transition-all";
+                fieldName.classList.add('hidden');
+                submitBtn.innerHTML = `<span>Acessar Minhas Figurinhas</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+            } else {
+                tabRegister.className = "py-2.5 text-sm font-semibold rounded-xl bg-white dark:bg-stone-700 text-brand-roseDark dark:text-white shadow-sm transition-all";
+                tabLogin.className = "py-2.5 text-sm font-medium rounded-xl text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-white transition-all";
+                fieldName.classList.remove('hidden');
+                submitBtn.innerHTML = `<span>Criar Minha Conta Grátis</span><i data-lucide="sparkles" class="w-4 h-4"></i>`;
+            }
+            lucide.createIcons();
+        };
+
+        window.handleAuthSubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const name = document.getElementById('auth-name').value.trim();
+            const btn = document.getElementById('auth-submit-btn');
+
+            btn.disabled = true;
+            btn.opacity = '0.7';
+
+            try {
+                if (authMode === 'register') {
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    if (name) {
+                        await updateProfile(cred.user, { displayName: name });
+                    }
+                    showToast('Conta criada com sucesso! Bem-vinda ✨', 'success');
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    showToast('Bem-vinda de volta! 💖', 'success');
+                }
+            } catch (err) {
+                console.error(err);
+                let msg = 'Erro ao autenticar. Verifique seus dados.';
+                if (err.code === 'auth/email-already-in-use') msg = 'Este e-mail já está cadastrado.';
+                if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') msg = 'E-mail ou senha incorretos.';
+                if (err.code === 'auth/weak-password') msg = 'A senha deve ter pelo menos 6 caracteres.';
+                showToast(msg, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.handleDemoLogin = async () => {
+            try {
+                showToast('Entrando no modo demonstração...', 'info');
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Não foi possível iniciar a demonstração.', 'error');
+            }
+        };
+
+        window.handleLogout = async () => {
+            closeModal('profile-modal');
+            try {
+                await signOut(auth);
+                showToast('Você saiu da sua conta.', 'info');
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        function showAuthScreen() {
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('app-screen').classList.add('hidden');
+        }
+
+        function enterApp(user) {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+
+            const displayName = user.displayName || (user.isAnonymous ? 'Visitante Demo' : user.email?.split('@')[0]) || 'Criadora';
+            document.getElementById('user-greeting').textContent = `Olá, ${displayName} ✨`;
+            document.getElementById('profile-name').textContent = displayName;
+            document.getElementById('profile-email').textContent = user.isAnonymous ? 'Conta de Demonstração' : (user.email || '');
+
+            subscribeUserData(user.uid);
+        }
+
+        function cleanupListeners() {
+            if (unsubscribeFolders) unsubscribeFolders();
+            if (unsubscribeStickers) unsubscribeStickers();
+            folders = [];
+            stickers = [];
+        }
+
+        // ==================== SINCRONIZAÇÃO FIRESTORE (STRICT PATHS) ====================
+        function subscribeUserData(userId) {
+            if (!userId) return;
+            cleanupListeners();
+
+            let foldersLoaded = false;
+            let stickersLoaded = false;
+
+            const checkInitialSeed = async () => {
+                if (foldersLoaded && stickersLoaded && folders.length === 0 && stickers.length === 0) {
+                    await seedDefaultContent(userId);
+                }
+            };
+
+            // 1. Escutar Pastas do Usuário: /artifacts/{appId}/users/{userId}/folders
+            const foldersCol = collection(db, 'artifacts', appId, 'users', userId, 'folders');
+            unsubscribeFolders = onSnapshot(foldersCol, (snapshot) => {
+                folders = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                folders.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                foldersLoaded = true;
+                renderFoldersBar();
+                renderStickersGrid();
+                updateStats();
+                checkInitialSeed();
+            }, (error) => {
+                console.error("Erro ao carregar pastas:", error);
+            });
+
+            // 2. Escutar Figurinhas do Usuário: /artifacts/{appId}/users/{userId}/stickers
+            const stickersCol = collection(db, 'artifacts', appId, 'users', userId, 'stickers');
+            unsubscribeStickers = onSnapshot(stickersCol, (snapshot) => {
+                stickers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                stickers.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                stickersLoaded = true;
+                document.getElementById('loading-state').classList.add('hidden');
+                renderFoldersBar();
+                renderStickersGrid();
+                updateStats();
+                checkInitialSeed();
+            }, (error) => {
+                console.error("Erro ao carregar figurinhas:", error);
+                document.getElementById('loading-state').classList.add('hidden');
+            });
+        }
+
+        // ==================== GERADOR DE FIGURINHAS DE EXEMPLO (PNG TRANSPARENTE VIA CANVAS) ====================
+        async function createSampleStickerPNG(type) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 500;
+            canvas.height = 500;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, 500, 500);
+
+            if (type === 'bomdia') {
+                // Badge arredondado pastel com brilho
+                ctx.save();
+                ctx.shadowColor = 'rgba(216, 140, 154, 0.35)';
+                ctx.shadowBlur = 20;
+                ctx.shadowOffsetY = 8;
+                ctx.fillStyle = '#FFF9FA';
+                roundRect(ctx, 40, 140, 420, 220, 55);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.strokeStyle = '#D88C9A';
+                ctx.lineWidth = 6;
+                roundRect(ctx, 40, 140, 420, 220, 55);
+                ctx.stroke();
+
+                ctx.fillStyle = '#D88C9A';
+                ctx.font = 'bold 54px Georgia, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Bom dia! ✨', 250, 245);
+
+                ctx.fillStyle = '#8C7A7E';
+                ctx.font = '500 24px sans-serif';
+                ctx.fillText('Que hoje seja leve e abençoado', 250, 305);
+            } else if (type === 'caixinha') {
+                // Caixinha de perguntas estilizada
+                ctx.save();
+                ctx.shadowColor = 'rgba(0,0,0,0.18)';
+                ctx.shadowBlur = 22;
+                ctx.shadowOffsetY = 8;
+                ctx.fillStyle = '#FFFFFF';
+                roundRect(ctx, 50, 110, 400, 280, 40);
+                ctx.fill();
+                ctx.restore();
+
+                // Topo lilás
+                ctx.fillStyle = '#C3B1E1';
+                roundRectTop(ctx, 50, 110, 400, 95, 40);
+                ctx.fill();
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 30px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Me conta aqui 💬', 250, 168);
+
+                ctx.fillStyle = '#A095A8';
+                ctx.font = '400 24px sans-serif';
+                ctx.fillText('Escreva sua dúvida ou pedido...', 250, 290);
+            } else if (type === 'newpost') {
+                // Etiqueta New Post Dourada/Rosa
+                ctx.save();
+                ctx.translate(250, 250);
+                ctx.rotate(-0.08);
+                ctx.fillStyle = '#D88C9A';
+                roundRect(ctx, -190, -75, 380, 150, 75);
+                ctx.fill();
+
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 5;
+                ctx.setLineDash([12, 8]);
+                roundRect(ctx, -176, -61, 352, 122, 61);
+                ctx.stroke();
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 46px Georgia, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('NEW POST ✨', 0, 16);
+                ctx.restore();
+            } else if (type === 'agenda') {
+                // Agenda Aberta
+                ctx.save();
+                ctx.fillStyle = '#F3EFFA';
+                roundRect(ctx, 55, 135, 390, 230, 45);
+                ctx.fill();
+                ctx.strokeStyle = '#B86B79';
+                ctx.lineWidth = 6;
+                ctx.stroke();
+
+                ctx.fillStyle = '#B86B79';
+                ctx.font = 'italic bold 48px Georgia, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Agenda Aberta', 250, 240);
+
+                ctx.fillStyle = '#6D5D6E';
+                ctx.font = '600 24px sans-serif';
+                ctx.fillText('GARANTA SEU HORÁRIO ♡', 250, 300);
+                ctx.restore();
+            }
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function roundRectTop(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.lineTo(x + w, y + h);
+            ctx.lineTo(x, y + h);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        async function seedDefaultContent(userId) {
+            if (!userId) return;
+            try {
+                const foldersCol = collection(db, 'artifacts', appId, 'users', userId, 'folders');
+                const stickersCol = collection(db, 'artifacts', appId, 'users', userId, 'stickers');
+
+                const f1 = await addDoc(foldersCol, { name: 'Bom dia', emoji: '☀️', color: '#D88C9A', createdAt: Date.now() });
+                const f2 = await addDoc(foldersCol, { name: 'Caixinhas', emoji: '💬', color: '#C3B1E1', createdAt: Date.now() + 1 });
+                const f3 = await addDoc(foldersCol, { name: 'Engajamento', emoji: '✨', color: '#E2B07E', createdAt: Date.now() + 2 });
+
+                const samples = [
+                    { name: 'Bom dia leve e abençoado', folderId: f1.id, favorite: true, dataUrl: await createSampleStickerPNG('bomdia') },
+                    { name: 'Caixinha Me conta aqui', folderId: f2.id, favorite: true, dataUrl: await createSampleStickerPNG('caixinha') },
+                    { name: 'Adesivo New Post', folderId: f3.id, favorite: false, dataUrl: await createSampleStickerPNG('newpost') },
+                    { name: 'Agenda Aberta', folderId: f3.id, favorite: false, dataUrl: await createSampleStickerPNG('agenda') },
+                ];
+
+                for (const s of samples) {
+                    await addDoc(stickersCol, {
+                        ...s,
+                        createdAt: Date.now()
+                    });
+                }
+            } catch (e) {
+                console.error("Erro ao criar exemplos iniciais:", e);
+            }
+        }
+
+        // ==================== RENDERIZAÇÃO DE PASTAS E FIGURINHAS ====================
+        function renderFoldersBar() {
+            const bar = document.getElementById('folders-bar');
+            const totalCount = stickers.length;
+            const favCount = stickers.filter(s => s.favorite).length;
+
+            let html = `
+                <button onclick="selectFolder('all')" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 transition-all ${activeFolderId === 'all' ? 'bg-brand-rose text-white shadow-sm' : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-brand-roseLight'}">
+                    <span>✨ Todas</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] ${activeFolderId === 'all' ? 'bg-white/25 text-white' : 'bg-stone-200 dark:bg-stone-700'}">${totalCount}</span>
+                </button>
+                <button onclick="selectFolder('favorites')" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 transition-all ${activeFolderId === 'favorites' ? 'bg-brand-rose text-white shadow-sm' : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-brand-roseLight'}">
+                    <span>💖 Favoritas</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] ${activeFolderId === 'favorites' ? 'bg-white/25 text-white' : 'bg-stone-200 dark:bg-stone-700'}">${favCount}</span>
+                </button>
+            `;
+
+            folders.forEach(folder => {
+                const count = stickers.filter(s => s.folderId === folder.id).length;
+                const isActive = activeFolderId === folder.id;
+                html += `
+                    <button onclick="selectFolder('${folder.id}')" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 transition-all ${isActive ? 'text-white shadow-sm' : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 hover:opacity-90'}" style="${isActive ? `background-color: ${folder.color || '#D88C9A'}` : ''}">
+                        <span>${folder.emoji || '📁'} ${escapeHtml(folder.name)}</span>
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] ${isActive ? 'bg-white/25 text-white' : 'bg-stone-200 dark:bg-stone-700'}">${count}</span>
+                    </button>
+                `;
+            });
+
+            bar.innerHTML = html;
+        }
+
+        window.selectFolder = (folderId) => {
+            activeFolderId = folderId;
+            renderFoldersBar();
+            renderStickersGrid();
+
+            // Atualiza destaque da barra inferior
+            const navAll = document.getElementById('nav-all');
+            const navFav = document.getElementById('nav-fav');
+            if (folderId === 'favorites') {
+                navFav.classList.add('text-brand-rose', 'font-semibold');
+                navFav.classList.remove('text-stone-500', 'dark:text-stone-400');
+                navAll.classList.remove('text-brand-rose', 'font-semibold');
+                navAll.classList.add('text-stone-500', 'dark:text-stone-400');
+            } else {
+                navAll.classList.add('text-brand-rose', 'font-semibold');
+                navAll.classList.remove('text-stone-500', 'dark:text-stone-400');
+                navFav.classList.remove('text-brand-rose', 'font-semibold');
+                navFav.classList.add('text-stone-500', 'dark:text-stone-400');
+            }
+        };
+
+        function renderStickersGrid() {
+            const grid = document.getElementById('stickers-grid');
+            const emptyState = document.getElementById('empty-state');
+            const titleEl = document.getElementById('current-folder-title');
+            const countLabel = document.getElementById('sticker-count-label');
+
+            // Filtragem
+            let filtered = stickers.filter(s => {
+                const matchesFolder = 
+                    activeFolderId === 'all' ? true :
+                    activeFolderId === 'favorites' ? Boolean(s.favorite) :
+                    s.folderId === activeFolderId;
+
+                const matchesSearch = !searchQuery || 
+                    (s.name && s.name.toLowerCase().includes(searchQuery.toLowerCase()));
+
+                return matchesFolder && matchesSearch;
+            });
+
+            // Atualiza Título da Seção
+            if (activeFolderId === 'all') {
+                titleEl.innerHTML = `<span>✨ Todas as Figurinhas</span>`;
+            } else if (activeFolderId === 'favorites') {
+                titleEl.innerHTML = `<span>💖 Minhas Favoritas</span>`;
+            } else {
+                const folder = folders.find(f => f.id === activeFolderId);
+                titleEl.innerHTML = folder ? `<span>${folder.emoji || '📁'} ${escapeHtml(folder.name)}</span>` : 'Pasta';
+            }
+
+            countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'figurinha' : 'figurinhas'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(sticker => {
+                const folder = folders.find(f => f.id === sticker.folderId);
+                const folderTag = folder ? `${folder.emoji} ${escapeHtml(folder.name)}` : 'Sem pasta';
+
+                return `
+                    <div class="group bg-white dark:bg-brand-darkCard rounded-3xl border border-stone-200/70 dark:border-stone-800 overflow-hidden shadow-soft flex flex-col transition-transform duration-200 hover:-translate-y-0.5">
+                        <!-- Área Visual com Fundo Checkerboard -->
+                        <div class="relative aspect-square checkerboard-light p-3 flex items-center justify-center cursor-pointer" onclick="openPreviewModal('${sticker.id}')">
+                            <img src="${sticker.dataUrl}" alt="${escapeHtml(sticker.name || 'Figurinha')}" loading="lazy" class="max-h-full max-w-full object-contain drop-shadow-sm transition-transform duration-200 group-hover:scale-105">
+                            
+                            <!-- Botão Favoritar Topo Direito -->
+                            <button onclick="event.stopPropagation(); toggleFavorite('${sticker.id}')" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-stone-900/90 backdrop-blur shadow-sm flex items-center justify-center transition-transform active:scale-90 ${sticker.favorite ? 'text-rose-500' : 'text-stone-400 hover:text-rose-400'}" title="Favoritar">
+                                <i data-lucide="heart" class="w-4 h-4 ${sticker.favorite ? 'fill-current' : ''}"></i>
+                            </button>
+
+                            <!-- Badge da Pasta Topo Esquerdo -->
+                            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-white/90 dark:bg-stone-900/90 backdrop-blur text-[10px] font-medium text-stone-600 dark:text-stone-300 max-w-[105px] truncate shadow-sm">
+                                ${folderTag}
+                            </span>
+                        </div>
+
+                        <!-- Rodapé do Card -->
+                        <div class="p-3 flex flex-col gap-2 flex-1 justify-between bg-white dark:bg-brand-darkCard">
+                            <div class="flex items-center justify-between gap-1">
+                                <p class="text-xs font-medium text-stone-700 dark:text-stone-200 truncate" title="${escapeHtml(sticker.name || 'Figurinha')}">
+                                    ${escapeHtml(sticker.name || 'Figurinha')}
+                                </p>
+                                <button onclick="confirmDeleteSticker('${sticker.id}')" class="text-stone-400 hover:text-rose-500 p-1 rounded-lg transition-colors shrink-0" title="Excluir">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+
+                            <!-- Ação Principal de Um Toque: Copiar para Stories -->
+                            <button onclick="copyStickerToClipboard('${sticker.id}', this)" class="w-full py-2.5 px-3 rounded-2xl bg-brand-roseLight dark:bg-brand-rose/20 hover:bg-brand-rose text-brand-roseDark dark:text-brand-rose hover:text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Copiar Figurinha</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ==================== COPIAR FIGURINHA (CLIPBOARD API PARA INSTAGRAM STORIES) ====================
+        window.copyStickerToClipboard = async (stickerId, btnElement = null) => {
+            const sticker = stickers.find(s => s.id === stickerId);
+            if (!sticker) return;
+
+            try {
+                // Converte DataURL para Blob PNG garantido via Canvas
+                const pngBlob = await dataUrlToPngBlob(sticker.dataUrl);
+
+                if (navigator.clipboard && window.ClipboardItem) {
+                    const item = new ClipboardItem({ 'image/png': pngBlob });
+                    await navigator.clipboard.write([item]);
+                    
+                    showToast('Figurinha copiada! Cole nos Stories do Instagram ✨', 'success');
+
+                    // Feedback visual imediato no botão
+                    if (btnElement) {
+                        const originalHTML = btnElement.innerHTML;
+                        btnElement.classList.add('!bg-emerald-500', '!text-white');
+                        btnElement.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i><span>Copiada!</span>`;
+                        lucide.createIcons();
+                        setTimeout(() => {
+                            btnElement.classList.remove('!bg-emerald-500', '!text-white');
+                            btnElement.innerHTML = originalHTML;
+                            lucide.createIcons();
+                        }, 1800);
+                    }
+                } else {
+                    throw new Error('ClipboardItem não suportado neste navegador.');
+                }
+            } catch (err) {
+                console.warn('Falha ao copiar imagem diretamente, abrindo visualização:', err);
+                showToast('Toque e segure na imagem ou use "Baixar" se o navegador bloquear a cópia direta.', 'info');
+                openPreviewModal(stickerId);
+            }
+        };
+
+        function dataUrlToPngBlob(dataUrl) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.naturalWidth || 500;
+                    canvas.height = img.naturalHeight || 500;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    canvas.toBlob((blob) => {
+                        if (blob) resolve(blob);
+                        else reject(new Error('Falha ao gerar Blob PNG'));
+                    }, 'image/png');
+                };
+                img.onerror = reject;
+                img.src = dataUrl;
+            });
+        }
+
+        // ==================== UPLOAD DE NOVAS FIGURINHAS (COM OTIMIZAÇÃO AUTOMÁTICA) ====================
+        window.openUploadModal = () => {
+            const select = document.getElementById('upload-folder-select');
+            select.innerHTML = folders.map(f => 
+                `<option value="${f.id}" ${activeFolderId === f.id ? 'selected' : ''}>${f.emoji || '📁'} ${escapeHtml(f.name)}</option>`
+            ).join('');
+
+            if (folders.length === 0) {
+                select.innerHTML = `<option value="">Geral</option>`;
+            }
+
+            document.getElementById('upload-form').reset();
+            document.getElementById('upload-preview-grid').classList.add('hidden');
+            document.getElementById('upload-preview-grid').innerHTML = '';
+            openModal('upload-modal');
+        };
+
+        window.previewSelectedFiles = (input) => {
+            const previewGrid = document.getElementById('upload-preview-grid');
+            const files = Array.from(input.files || []);
+            if (files.length === 0) {
+                previewGrid.classList.add('hidden');
+                return;
+            }
+
+            previewGrid.classList.remove('hidden');
+            previewGrid.innerHTML = '';
+
+            files.slice(0, 12).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const div = document.createElement('div');
+                    div.className = 'aspect-square checkerboard-light rounded-xl p-1.5 flex items-center justify-center border border-stone-200 dark:border-stone-700';
+                    div.innerHTML = `<img src="${e.target.result}" class="max-h-full max-w-full object-contain">`;
+                    previewGrid.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+        };
+
+        // Redimensiona e comprime suavemente mantendo transparência PNG para caber com folga no Firestore (< 1MB)
+        function processImageFileToDataUrl(file, maxDim = 650) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.naturalWidth;
+                        let h = img.naturalHeight;
+
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.clearRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/png'));
+                    };
+                    img.onerror = reject;
+                    img.src = event.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        window.handleUploadSubmit = async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const fileInput = document.getElementById('sticker-files');
+            const files = Array.from(fileInput.files || []);
+            if (files.length === 0) return;
+
+            const folderId = document.getElementById('upload-folder-select').value;
+            const customTag = document.getElementById('upload-tags').value.trim();
+            const btn = document.getElementById('upload-submit-btn');
+
+            btn.disabled = true;
+            btn.innerHTML = `<span>Salvando ${files.length} figurinha(s)...</span>`;
+
+            try {
+                const stickersCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'stickers');
+
+                for (const file of files) {
+                    const dataUrl = await processImageFileToDataUrl(file);
+                    const baseName = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
+                    const finalName = customTag 
+                        ? (files.length === 1 ? customTag : `${customTag} - ${baseName}`)
+                        : baseName;
+
+                    await addDoc(stickersCol, {
+                        name: finalName || 'Figurinha Personalizada',
+                        folderId: folderId || '',
+                        favorite: false,
+                        dataUrl: dataUrl,
+                        createdAt: Date.now()
+                    });
+                }
+
+                closeModal('upload-modal');
+                showToast(`${files.length} ${files.length === 1 ? 'figurinha adicionada' : 'figurinhas adicionadas'}! ✨`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Erro ao salvar imagem. Tente arquivos menores.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Salvar Figurinhas</span>`;
+                lucide.createIcons();
+            }
+        };
+
+        // ==================== GERENCIAMENTO DE PASTAS ====================
+        function renderFolderPickers() {
+            const emojiContainer = document.getElementById('emoji-picker');
+            const colorContainer = document.getElementById('color-picker');
+
+            emojiContainer.innerHTML = FOLDER_EMOJIS.map(em => `
+                <button type="button" onclick="selectFolderEmoji('${em}')" class="w-7 h-7 rounded-lg flex items-center justify-center text-sm transition-transform ${selectedEmoji === em ? 'bg-brand-rose/20 ring-2 ring-brand-rose scale-105' : 'hover:bg-stone-200 dark:hover:bg-stone-700'}">
+                    ${em}
+                </button>
+            `).join('');
+
+            colorContainer.innerHTML = FOLDER_COLORS.map(col => `
+                <button type="button" onclick="selectFolderColor('${col}')" class="w-5 h-5 rounded-full transition-transform ${selectedColor === col ? 'ring-2 ring-offset-2 ring-stone-500 scale-110' : ''}" style="background-color: ${col}"></button>
+            `).join('');
+        }
+
+        window.selectFolderEmoji = (em) => {
+            selectedEmoji = em;
+            renderFolderPickers();
+        };
+
+        window.selectFolderColor = (col) => {
+            selectedColor = col;
+            renderFolderPickers();
+        };
+
+        window.openFoldersManagerModal = () => {
+            resetFolderForm();
+            renderFoldersManageList();
+            openModal('folders-modal');
+        };
+
+        function resetFolderForm() {
+            document.getElementById('edit-folder-id').value = '';
+            document.getElementById('folder-name-input').value = '';
+            document.getElementById('save-folder-btn').textContent = 'Criar';
+            selectedEmoji = FOLDER_EMOJIS[0];
+            selectedColor = FOLDER_COLORS[0];
+            renderFolderPickers();
+        }
+
+        function renderFoldersManageList() {
+            const list = document.getElementById('folders-manage-list');
+            if (folders.length === 0) {
+                list.innerHTML = `<p class="text-center text-xs text-stone-400 py-6">Nenhuma pasta criada ainda.</p>`;
+                return;
+            }
+
+            list.innerHTML = folders.map(f => {
+                const count = stickers.filter(s => s.folderId === f.id).length;
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200/60 dark:border-stone-800">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-base text-white shrink-0" style="background-color: ${f.color || '#D88C9A'}">
+                                ${f.emoji || '📁'}
+                            </span>
+                            <div class="truncate">
+                                <p class="text-sm font-semibold text-stone-800 dark:text-white truncate">${escapeHtml(f.name)}</p>
+                                <p class="text-[11px] text-stone-400">${count} ${count === 1 ? 'figurinha' : 'figurinhas'}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="startEditFolder('${f.id}')" class="p-2 rounded-xl text-stone-500 hover:bg-stone-200 dark:hover:bg-stone-800" title="Renomear">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="confirmDeleteFolder('${f.id}')" class="p-2 rounded-xl text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/50" title="Excluir Pasta">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        window.startEditFolder = (folderId) => {
+            const folder = folders.find(f => f.id === folderId);
+            if (!folder) return;
+            document.getElementById('edit-folder-id').value = folder.id;
+            document.getElementById('folder-name-input').value = folder.name;
+            document.getElementById('save-folder-btn').textContent = 'Salvar';
+            selectedEmoji = folder.emoji || FOLDER_EMOJIS[0];
+            selectedColor = folder.color || FOLDER_COLORS[0];
+            renderFolderPickers();
+        };
+
+        window.handleSaveFolder = async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const name = document.getElementById('folder-name-input').value.trim();
+            const editId = document.getElementById('edit-folder-id').value;
+            if (!name) return;
+
+            try {
+                if (editId) {
+                    const folderDoc = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'folders', editId);
+                    await updateDoc(folderDoc, {
+                        name,
+                        emoji: selectedEmoji,
+                        color: selectedColor
+                    });
+                    showToast('Pasta atualizada!', 'success');
+                } else {
+                    const foldersCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'folders');
+                    await addDoc(foldersCol, {
+                        name,
+                        emoji: selectedEmoji,
+                        color: selectedColor,
+                        createdAt: Date.now()
+                    });
+                    showToast('Nova pasta criada! 📁', 'success');
+                }
+                resetFolderForm();
+                setTimeout(renderFoldersManageList, 150);
+            } catch (err) {
+                console.error(err);
+                showToast('Erro ao salvar pasta.', 'error');
+            }
+        };
+
+        window.confirmDeleteFolder = (folderId) => {
+            const folder = folders.find(f => f.id === folderId);
+            if (!folder) return;
+
+            openConfirmModal(
+                `Excluir pasta "${folder.name}"?`,
+                'As figurinhas dentro dela não serão apagadas, ficarão em "Todas".',
+                async () => {
+                    if (!currentUser) return;
+                    try {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'folders', folderId));
+                        if (activeFolderId === folderId) activeFolderId = 'all';
+                        showToast('Pasta excluída.', 'info');
+                        setTimeout(renderFoldersManageList, 150);
+                    } catch (err) {
+                        console.error(err);
+                    }
+                }
+            );
+        };
+
+        // ==================== AÇÕES INDIVIDUAIS DA FIGURINHA ====================
+        window.toggleFavorite = async (stickerId) => {
+            if (!currentUser) return;
+            const sticker = stickers.find(s => s.id === stickerId);
+            if (!sticker) return;
+
+            try {
+                const sDoc = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'stickers', stickerId);
+                await updateDoc(sDoc, { favorite: !sticker.favorite });
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.confirmDeleteSticker = (stickerId) => {
+            openConfirmModal(
+                'Excluir figurinha?',
+                'Ela será removida permanentemente do seu acervo.',
+                async () => {
+                    if (!currentUser) return;
+                    try {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'stickers', stickerId));
+                        closeModal('preview-modal');
+                        showToast('Figurinha removida.', 'info');
+                    } catch (err) {
+                        console.error(err);
+                    }
+                }
+            );
+        };
+
+        // Visualização em Tela Cheia & Simulador de Fundo
+        window.openPreviewModal = (stickerId) => {
+            const sticker = stickers.find(s => s.id === stickerId);
+            if (!sticker) return;
+
+            const folder = folders.find(f => f.id === sticker.folderId);
+            document.getElementById('preview-title').textContent = sticker.name || 'Figurinha';
+            document.getElementById('preview-folder-badge').textContent = folder ? `${folder.emoji} ${folder.name}` : '✨ Galeria Geral';
+            document.getElementById('preview-img').src = sticker.dataUrl;
+            setPreviewBg('checker');
+
+            // Vincular botões
+            document.getElementById('preview-copy-btn').onclick = () => copyStickerToClipboard(sticker.id);
+            
+            const favBtn = document.getElementById('preview-fav-btn');
+            favBtn.innerHTML = `<i data-lucide="heart" class="w-4 h-4 ${sticker.favorite ? 'fill-rose-500 text-rose-500' : ''}"></i><span>${sticker.favorite ? 'Favorita' : 'Favoritar'}</span>`;
+            favBtn.onclick = async () => {
+                await toggleFavorite(sticker.id);
+                setTimeout(() => openPreviewModal(sticker.id), 150);
+            };
+
+            document.getElementById('preview-move-btn').onclick = () => openMoveModal(sticker.id);
+            document.getElementById('preview-download-btn').onclick = () => downloadSticker(sticker);
+
+            openModal('preview-modal');
+            lucide.createIcons();
+        };
+
+        window.setPreviewBg = (bg) => {
+            const box = document.getElementById('preview-canvas-bg');
+            if (bg === 'checker') {
+                box.style.background = '';
+                box.classList.add('checkerboard-light');
+            } else {
+                box.classList.remove('checkerboard-light');
+                box.style.background = bg;
+            }
+        };
+
+        function downloadSticker(sticker) {
+            const a = document.createElement('a');
+            a.href = sticker.dataUrl;
+            a.download = `${(sticker.name || 'figurinha-amy-fel').replace(/\s+/g, '-').toLowerCase()}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('Download iniciado!', 'success');
+        }
+
+        window.openMoveModal = (stickerId) => {
+            const list = document.getElementById('move-folders-list');
+            list.innerHTML = folders.map(f => `
+                <button onclick="moveStickerToFolder('${stickerId}', '${f.id}')" class="w-full p-3 rounded-2xl bg-stone-50 dark:bg-stone-800 hover:bg-brand-roseLight dark:hover:bg-stone-700 flex items-center gap-2.5 text-left transition-colors">
+                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm text-white" style="background-color: ${f.color || '#D88C9A'}">${f.emoji || '📁'}</span>
+                    <span class="text-sm font-medium text-stone-800 dark:text-white">${escapeHtml(f.name)}</span>
+                </button>
+            `).join('');
+            openModal('move-modal');
+        };
+
+        window.moveStickerToFolder = async (stickerId, newFolderId) => {
+            if (!currentUser) return;
+            try {
+                const sDoc = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'stickers', stickerId);
+                await updateDoc(sDoc, { folderId: newFolderId });
+                closeModal('move-modal');
+                closeModal('preview-modal');
+                showToast('Figurinha movida de pasta! 📁', 'success');
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        // ==================== BUSCA, TEMA E UTILITÁRIOS ====================
+        window.handleSearch = (val) => {
+            searchQuery = val.trim();
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (searchQuery) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+            renderStickersGrid();
+        };
+
+        window.clearSearch = () => {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            handleSearch('');
+        };
+
+        function updateStats() {
+            document.getElementById('stat-stickers').textContent = stickers.length;
+            document.getElementById('stat-folders').textContent = folders.length;
+        }
+
+        window.openProfileModal = () => {
+            updateStats();
+            openModal('profile-modal');
+        };
+
+        window.openTutorialModal = () => openModal('tutorial-modal');
+
+        window.openModal = (id) => {
+            document.getElementById(id).classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeModal = (id) => {
+            document.getElementById(id).classList.add('hidden');
+        };
+
+        function openConfirmModal(title, desc, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-desc').textContent = desc;
+            const yesBtn = document.getElementById('confirm-yes-btn');
+            yesBtn.onclick = () => {
+                closeModal('confirm-modal');
+                onConfirm();
+            };
+            openModal('confirm-modal');
+        }
+
+        // Tema Claro / Escuro (em memória / preferência do sistema)
+        function initTheme() {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        window.toggleTheme = () => {
+            document.documentElement.classList.toggle('dark');
+        };
+
+        // Toast Feedback Visual
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-stone-900 dark:bg-white text-white dark:text-stone-900 border-emerald-500/40',
+                error: 'bg-rose-600 text-white border-rose-400',
+                info: 'bg-stone-800 text-white border-stone-600'
+            };
+
+            const icons = {
+                success: 'check-circle-2',
+                error: 'alert-circle',
+                info: 'sparkles'
+            };
+
+            toast.className = `${styles[type] || styles.info} px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium flex items-center gap-2.5 animate-pop pointer-events-auto`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 ${type === 'success' ? 'text-emerald-400 dark:text-emerald-600' : ''}"></i>
+                <span>${escapeHtml(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
+```
